@@ -1,10 +1,13 @@
-"""Rebuild Shreyansh's GitHub banner and standalone ASCII portrait.
+"""Generate both GitHub portraits with Python 3.10+ and Pillow.
 
-From the repository root, install Pillow and run "python art/portrait.py".
-Pillow decodes the original JPEG. Everything the browser draws is SVG text.
+Run python art/portrait.py from the repository root. Pillow only decodes the
+source JPEG. The SVG embeds those same bytes so GitHub needs no external fonts,
+scripts, image hosts or network requests for the animation.
 """
 
+from base64 import b64encode
 from html import escape
+from math import exp
 from pathlib import Path
 from random import Random
 
@@ -12,8 +15,13 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "assets"
-COLS, ROWS = 68, 54
-DX, DY = 5, 7.4
+SOURCE = HERE / "portrait.jpg"
+COLS, ROWS = 124, 100
+# Map the two layers through a single square region of the input photograph.
+LEFT, TOP, SIDE = 44, 0, 360
+FRAME, SIZE = 24, 372
+RAMP = ("..", ".,", ":'", "-;", "i!", "r/", "t+", "uz", "co", "en",
+        "ks", "OX", "HA", "NM", "W8", "%%", "#@", "@@")
 
 # Scan lines in the source photo. Each tuple is (height, left edge, right edge).
 # The break between the head and jacket keeps the background out of the collar.
@@ -35,125 +43,153 @@ def silhouette(y):
     return 0, 0
 
 
-def sample(pixels, x, y, radius):
-    """Average a small patch of light with extra weight on the green channel."""
-    total = 0
-    for j in range(y - radius, y + radius + 1):
-        for i in range(x - radius, x + radius + 1):
-            r, g, b = pixels[i, j]
+
+def light_table(pixels, size):
+    """Summed luminance for fast, constant-time patch averages."""
+    table = [[0.0] * (size + 1)]
+    for y in range(size):
+        row, total = [0.0], 0
+        for x in range(size):
+            r, g, b = pixels[x, y]
             total += .26 * r + .62 * g + .12 * b
-    return total / (2 * radius + 1) ** 2
+            row.append(total + table[-1][x + 1])
+        table.append(row)
+    return table
+
+
+def sample(table, x, y, radius):
+    last = len(table) - 1
+    a, b = max(x - radius, 0), max(y - radius, 0)
+    c, d = min(x + radius + 1, last), min(y + radius + 1, last)
+    return (table[d][c] - table[d][a] - table[b][c] + table[b][a]) / ((c-a) * (d-b))
 
 
 def portrait():
     rng = Random(27)
-    with Image.open(HERE / "portrait.jpg") as photo:
-        assert photo.size == (460, 460) and photo.mode == "RGB"
-        pixels = photo.load()
-        for row in range(ROWS):
-            y = round(11 + row * 6.5)
-            left, right = silhouette(y)
-            cells = []
-            for col in range(COLS):
-                x = round(223 + (col - (COLS - 1) / 2) * 4.4)
-                if not left <= x <= right:
-                    cells.append((" ", 0))
-                    continue
+    with Image.open(SOURCE) as photo:
+        if photo.size != (460, 460) or photo.mode != "RGB":
+            raise ValueError("The silhouette is calibrated for the supplied 460px RGB portrait.")
+        table = light_table(photo.load(), photo.width)
 
-                # Local contrast preserves small features that tend to blur at
-                # this resolution, especially the pupils, nostrils and lips.
-                light = .75 * sample(pixels, x, y, 2) + .25 * sample(pixels, x, y, 1)
-                around = sample(pixels, x, y, 9)
-                focus = light + 1.35 * (light - around)
-                level = (focus - 41) / 183
-                if 153 < y < 175:
-                    level += .07
-                if y < 128 and light < 57:
-                    # Dark hair needs its own range to keep individual streaks.
-                    level = .19 + (light - 9) / 75 + (light - around) / 54
-                if y > 330 and light < 65:
-                    level = .08 + (light - 16) / 108 + (light - around) / 92
-                if y > 340 and light > 192:
-                    level *= .76
+    for row in range(ROWS):
+        y = int(TOP + (row + .5) * SIDE / ROWS)
+        left, right = silhouette(y)
+        cells = []
+        for col in range(COLS):
+            x = int(LEFT + (col + .5) * SIDE / COLS)
+            if not left <= x <= right:
+                cells.append((" ", 0))
+                continue
 
-                edge = min(x - left, right - x)
-                if edge < 5 or y < 19:
-                    level = max(level, rng.uniform(.47, .78))
-                elif edge < 10:
-                    level = max(level, .24)
-                level = min(1, max(0, level + rng.uniform(-.026, .026)))
-                # Choose from a family with similar ink coverage for each tone.
-                ramp = (".. ", ".,'", ":-~", "+;i", "il!/", "jt1|", "zvux",
-                        "osna", "e3C", "XHK", "WNM", "%%#", "@@#")
-                cells.append((rng.choice(ramp[round(level * 12)]), round(level * 6)))
-            yield cells
+            # Preserve tiny glints in the eyes without oversharpening the skin.
+            fine = sample(table, x, y, 1)
+            local = sample(table, x, y, 4)
+            broad = sample(table, x, y, 11)
+            detail = .54 * (fine - local) + .32 * (fine - broad)
+            level = (fine + detail - 27) / 216
+            if y < 135 and fine < 60:
+                level = .22 + (fine - 10) / 88 + (fine - local) / 64
+            if y > 318 and fine < 63:
+                level = .15 + (fine - 18) / 120 + (fine - local) / 80
+            if y > 315 and fine > 194:
+                level *= .85
+            # A slim cool rim keeps the dark hair distinct from the background.
+            edge = min(x - left, right - x, y - 10)
+            level = max(level, .58 * exp(-edge / 4.2))
+            level = min(1, max(0, level + rng.uniform(-.012, .012)))
+            glyph = rng.choice(RAMP[round(level * (len(RAMP) - 1))])
+            cells.append((glyph, round(level * 11)))
+        yield cells
 
 
-def typeset(cells):
-    """Keep each line selectable and batch adjacent letters of the same tone."""
-    opacity = (".15", ".34", ".55", ".74", ".91", ".98", "1")
-    runs = []
-    for glyph, shade in cells:
-        if runs and (shade == runs[-1][0] or glyph == " "):
-            runs[-1][1] += glyph
-        else:
-            runs.append([shade, glyph])
-    return "".join(f'<tspan opacity="{opacity[k]}">{escape(s, quote=False)}</tspan>'
-                   for k, s in runs)
+def typeset(rows):
+    """Batch the glyphs by tone. Explicit positions keep every letter on its cell."""
+    shades = (".12", ".24", ".37", ".48", ".57", ".66", ".74", ".81",
+              ".88", ".94", ".98", "1")
+    width, height = 4 * SIZE / COLS, 4 * SIZE / ROWS
+    groups = [[] for _ in shades]
+    for index, row in enumerate(rows):
+        y = round((index + .87) * height)
+        for col, (letter, tone) in enumerate(row):
+            if letter != " ":
+                groups[tone].append((round(col * width), y, letter))
+    lines = []
+    for alpha, group in zip(shades, groups):
+        if not group:
+            continue
+        xs, ys, chars = zip(*group)
+        x = " ".join(map(str, xs))
+        y = " ".join(map(str, ys))
+        letters = escape("".join(chars), quote=False)
+        lines.append(f'<text x="{x}" y="{y}" opacity="{alpha}">{letters}</text>')
+    return "\n".join(lines)
 
 
 STYLE = """
-.ascii text{font:700 8.55px Consolas,"Liberation Mono",monospace;white-space:pre;
-  font-variant-ligatures:none;fill:url(#ice)}
-.ascii .row{animation:resolve 12s var(--wait) infinite both;stroke:url(#ice);stroke-width:.16}
-.ascii .stream{font-weight:400;fill:#50edff;opacity:0;animation:rain 12s var(--wait) infinite both}
-.ascii .bracket{stroke:#71e6ff;fill:none;stroke-width:1.4}
-@keyframes resolve{
-  0%{opacity:0;transform:translateX(var(--shift))}
-  1.6%{opacity:.6;transform:translateX(-3px)}
-  3%,82%{opacity:1;transform:translateX(0)}
-  83%{opacity:.73;transform:translateX(2px)}
-  84%,89%{opacity:1;transform:translateX(0)}
-  93%,100%{opacity:0;transform:translateX(var(--shift))}
+.ascii text{font:700 20px Consolas,"Liberation Mono",monospace;fill:url(#ice);
+  font-variant-ligatures:none;text-rendering:geometricPrecision;stroke:url(#ice);stroke-width:.44}
+.ascii .curtain{animation:develop 12s cubic-bezier(.42,0,.58,1) infinite}
+.ascii .light{animation:develop 12s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes develop{
+  0%,19%,92%,100%{transform:translateY(0)}
+  43%,68%{transform:translateY(640px)}
 }
-@keyframes rain{
-  0%{opacity:0;transform:translateY(-45px)}
-  2%{opacity:.73}
-  7%,100%{opacity:0;transform:translateY(148px)}
+@keyframes dissolve{
+  0%,19%,92%,100%{opacity:0}
+  43%,68%{opacity:1}
 }
-@media(prefers-reduced-motion:reduce){.ascii *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+  .ascii .curtain{animation:none!important;transform:translateY(640px)}
+  .ascii .light{display:none}
+  .ascii .photo{animation:dissolve 12s ease-in-out infinite!important}
+}
 """
 
+
 def draw(rows):
-    rng = Random(311)
-    parts = ['<g class="ascii">', '<defs>',
-             '<linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="32" y1="0" x2="369" y2="0">'
-             '<stop stop-color="#59edff"/><stop offset=".34" stop-color="#dcfbff"/>'
-             '<stop offset=".6" stop-color="#f9faff"/><stop offset="1" stop-color="#b19cff"/>'
-             '</linearGradient>',
-             '<radialGradient id="shadow"><stop offset=".62" stop-color="#040a17"/>'
-             '<stop offset="1" stop-color="#040a17" stop-opacity="0"/></radialGradient>',
-             '<clipPath id="screen"><rect x="16" y="9" width="388" height="402"/></clipPath>',
-             f'<style>{STYLE}</style></defs>',
-             '<ellipse fill="url(#shadow)" cx="210" cy="218" rx="253" ry="310"/>',
-             '<path class="bracket" d="M48 28H26V50 M372 28H394V50 M48 392H26V370 M372 392H394V370"/>',
-             '<g clip-path="url(#screen)">']
-    # Independent code streams dissipate as rows settle into focus.
-    for i in range(36):
-        code = "".join(rng.choice("01./+*;{}") for _ in range(10))
-        x = 34 + 10 * i
-        y = rng.randint(20, 283)
-        wait = rng.randrange(-120, 852)
-        parts.append(f'<text class="stream" x="{x}" y="{y}" dx="0 -4.7 -4.7 -4.7 -4.7 -4.7 -4.7 -4.7 -4.7 -4.7" dy="0 9 9 9 9 9 9 9 9 9" '
-                     f'style="--wait:{wait}ms">{code}</text>')
-    for n, line in enumerate(rows):
-        y = round(17 + n * DY, 1)
-        delay = 13 * n + rng.randint(0, 535)
-        offset = rng.choice((-1, 1)) * rng.randint(13, 52)
-        parts.append(f'<text class="row" style="--wait:{delay}ms;--shift:{offset}px" '
-                     f'x="40" y="{y}" textLength="{DX * COLS}" lengthAdjust="spacingAndGlyphs" '
-                     f'xml:space="preserve">{typeset(line)}</text>')
-    return "\n".join(parts + ["</g></g>"])
+    ratio = SIZE / SIDE
+    jpeg = b64encode(SOURCE.read_bytes()).decode("ascii")
+    # Work at 4x scale to keep subpixel character placement consistent.
+    letters = typeset(rows)
+    # A broad feather spans the face as the photograph develops. The bright
+    # edge is subtle and fully outside the frame during both resting phases.
+    return f"""<g class="ascii">
+<defs>
+<style>{STYLE}</style>
+<linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="74" x2="1414" y1="0" y2="0">
+  <stop stop-color="#54e6ff"/><stop offset=".34" stop-color="#dffaff"/>
+  <stop offset=".62" stop-color="#fcfbff"/><stop offset="1" stop-color="#ae94ff"/>
+</linearGradient>
+<radialGradient id="shadow"><stop offset=".67" stop-color="#050c1c"/>
+  <stop offset="1" stop-color="#050c1c" stop-opacity="0"/></radialGradient>
+<clipPath id="framePhoto"><rect x="{FRAME}" y="{FRAME}" width="{SIZE}" height="{SIZE}" rx="20"/></clipPath>
+<linearGradient id="feather" gradientUnits="userSpaceOnUse" x1="0" y1="-235" x2="0" y2="20">
+  <stop stop-color="white"/><stop offset=".2" stop-color="white" stop-opacity=".93"/>
+  <stop offset=".5" stop-color="white" stop-opacity=".5"/>
+  <stop offset=".8" stop-color="white" stop-opacity=".07"/>
+  <stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<mask id="exposure" maskUnits="userSpaceOnUse" x="0" y="0" width="420" height="420">
+  <rect class="curtain" x="0" y="-660" width="420" height="1080" fill="url(#feather)"/>
+</mask>
+<linearGradient id="glint" x1="0" x2="0" y1="0" y2="1">
+  <stop stop-color="#8cf6ff" stop-opacity="0"/><stop offset=".5" stop-color="#8cf6ff" stop-opacity=".11"/>
+  <stop offset="1" stop-color="#8cf6ff" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<ellipse fill="url(#shadow)" cx="210" cy="210" rx="247" ry="279"/>
+<g clip-path="url(#framePhoto)">
+<g transform="translate({FRAME} {FRAME}) scale(.25)">
+{letters}
+</g>
+<g class="photo" mask="url(#exposure)">
+<image x="{FRAME-LEFT*ratio:.4f}" y="{FRAME-TOP*ratio:.4f}" width="{460*ratio:.4f}" height="{460*ratio:.4f}"
+  xlink:href="data:image/jpeg;base64,{jpeg}"/>
+</g>
+<rect class="light" x="0" y="-169" width="420" height="138" fill="url(#glint)"/>
+</g>
+<path stroke="#71e6ff" fill="none" stroke-width="1.5" d="M43 17H17V43 M377 17H403V43 M43 403H17V377 M377 403H403V377"/>
+</g>"""
 
 
 def main():
@@ -161,8 +197,8 @@ def main():
     art = draw(lines)
     template = (HERE / "header.svg").read_text(encoding="utf-8")
     banner = template.replace("<!-- portrait -->", '<g transform="translate(645 0)">\n' + art + "\n</g>")
-    large = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" '
-             'width="840" height="840" role="img" aria-label="Shreyansh Jain in ASCII">\n'
+    large = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 420" '
+             'width="840" height="840" role="img" aria-label="Shreyansh Jain in ASCII and in his original photo">\n'
              '<rect width="420" height="420" rx="12" fill="#070c1c"/>\n' + art + "\n</svg>\n")
     for name, contents in (("shreyansh.svg", banner), ("ascii.svg", large)):
         (OUT / name).write_text(contents, encoding="utf-8", newline="\n")

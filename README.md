@@ -10,16 +10,16 @@
 
 I'm **Shreyansh Jain**, a BCA student at **MAIMS, GGSIPU** in Delhi. I build full-stack web apps and AI prototypes, and I'm learning how to keep the data they handle safe.
 
-Two of my projects live on this page. The face above is made of ASCII characters. Further down, I turned Delhi into [a pixel-art puzzle](#delhi-after-dark).
+Two of my projects live on this page. Watch the characters in the banner turn into my photo and back again, or explore Delhi through [a pixel-art puzzle](#delhi-after-dark).
 
 <details>
 <summary><strong>Zoom in on the ASCII portrait</strong></summary>
 
 <p align="center">
-  <img src="assets/ascii.svg" width="480" alt="An animated portrait of Shreyansh assembled from rows of punctuation, letters and numbers.">
+  <img src="assets/ascii.svg" width="480" alt="Shreyansh’s portrait cycles smoothly between ASCII characters and his original photograph.">
 </p>
 
-The [Python generator](https://github.com/sj-builds/sj-builds/blob/main/art/portrait.py) reads the light in small patches of my photo. A dot draws a shadow, a letter adds a midtone, and a dense character like `@` catches a highlight. Each row slides into place on its own timer.
+My [Python generator](https://github.com/sj-builds/sj-builds/blob/main/art/portrait.py) reads the light in small patches of the photo. It uses dots for shadows and denser characters like `@` for highlights. Each character lines up with the patch it came from, so my eyes stay in place through the transition.
 
 </details>
 
