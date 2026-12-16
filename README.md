@@ -1,4 +1,4 @@
-<!-- GitHub profile for @sj-builds. Keep the assets folder next to README.md. -->
+<!-- GitHub profile for @sj-builds. Rebuild the portrait with python art/portrait.py. -->
 <a href="https://shreyanshjain.vercel.app/"><img src="assets/shreyansh.svg" width="100%" alt="Shreyansh Jain, Delhi, India. Full-stack developer, AI application developer and cybersecurity learner. Visit my portfolio."></a>
 
 <p align="center">
@@ -10,7 +10,18 @@
 
 I'm **Shreyansh Jain**, a BCA student at **MAIMS, GGSIPU** in Delhi. I build full-stack web apps and AI prototypes, and I'm learning how to keep the data they handle safe.
 
-One of my smallest projects is right here. I turned my city into [a pixel-art puzzle](#delhi-after-dark). See if you can find all the rubber ducks before the Metro leaves the screen.
+Two of my projects live on this page. The face above is made of ASCII characters. Further down, I turned Delhi into [a pixel-art puzzle](#delhi-after-dark).
+
+<details>
+<summary><strong>Zoom in on the ASCII portrait</strong></summary>
+
+<p align="center">
+  <img src="assets/ascii.svg" width="480" alt="An animated portrait of Shreyansh assembled from rows of punctuation, letters and numbers.">
+</p>
+
+The [Python generator](https://github.com/sj-builds/sj-builds/blob/main/art/portrait.py) reads the light in small patches of my photo. A dot draws a shadow, a letter adds a midtone, and a dense character like `@` catches a highlight. Each row slides into place on its own timer.
+
+</details>
 
 ## Featured projects
 
