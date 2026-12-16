@@ -1,203 +1,54 @@
-<!-- =====================================================
-                  SHREYANSH JAIN | GITHUB PROFILE
-====================================================== -->
-
-<h1 align="center">Hi, I'm Shreyansh Jain 👋</h1>
-
-<h3 align="center">
-Full Stack Developer • AI Application Developer • Cybersecurity Learner
-</h3>
+<!-- GitHub profile for @sj-builds. Keep the assets folder next to README.md. -->
+<a href="https://shreyanshjain.vercel.app/"><img src="assets/shreyansh.svg" width="100%" alt="Shreyansh Jain, Delhi, India. Full-stack developer, AI application developer and cybersecurity learner. Visit my portfolio."></a>
 
 <p align="center">
-BCA Student @ MAIMS, GGSIPU • Delhi, India 🇮🇳
-<br/>
-Building secure AI-powered web applications with modern software engineering practices.
+  <a href="https://shreyanshjain.vercel.app/"><img src="assets/portfolio.svg" height="36" alt="Portfolio"></a>&nbsp;
+  <a href="https://www.linkedin.com/in/shreyanshjain-tech/"><img src="assets/linkedin.svg" height="36" alt="LinkedIn"></a>&nbsp;
+  <a href="mailto:jshreyansh962@gmail.com"><img src="assets/email.svg" height="36" alt="Email Shreyansh"></a>&nbsp;
+  <a href="https://shreyanshjain.vercel.app/#resume"><img src="assets/resume.svg" height="36" alt="Résumé"></a>
+</p>
+
+I'm **Shreyansh Jain**, a BCA student at **MAIMS, GGSIPU** in Delhi. I build full-stack web apps and AI prototypes, and I'm learning how to keep the data they handle safe.
+
+When I built [my portfolio](https://github.com/sj-builds/shreyanshjain-portfolio), I wrote the backend for the contact form too. It verifies the sender’s email, saves messages in PostgreSQL, and keeps them in a private inbox that supports multi-factor authentication.
+
+## Featured projects
+
+<p align="center">
+  <a href="https://github.com/sj-builds/secure-password-vault-java"><img src="assets/vault.svg" width="390" alt="Secure Password Vault. A Java console app that generates passwords and encrypts them with AES before saving them locally as JSON."></a>
+  <a href="https://github.com/sj-builds/LokSrijan"><img src="assets/loksrijan.svg" width="390" alt="LokSrijan. An AI hackathon prototype that groups related reports from residents and matches them with local teams."></a>
+  <br>
+  <a href="https://github.com/sj-builds/delhi-air-quality-dashboard"><img src="assets/air.svg" width="390" alt="NCRAirLens. A Python and Streamlit dashboard comparing Delhi air quality by season and monitoring station."></a>
+  <a href="https://github.com/sj-builds/ecotwin-ai"><img src="assets/ecotwin.svg" width="390" alt="EcoTwin AI. A React and TypeScript model of campus electricity, water and waste by building."></a>
 </p>
 
 <p align="center">
-
-<a href="mailto:jshreyansh962@gmail.com">
-<img alt="Email" src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white"/>
-</a>
-
-<a href="https://shreyanshjain.vercel.app">
-<img alt="SJ Portfolio" src="https://img.shields.io/badge/SJ_Portfolio-0B0B0F?style=for-the-badge"/>
-</a>
-
-<a href="https://www.linkedin.com/in/shreyanshjain-tech">
-<img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"/>
-</a>
-
+  <a href="https://ncrairlens.streamlit.app/"><strong>Explore Delhi air quality ↗</strong></a> &nbsp; · &nbsp;
+  <a href="https://ecotwin-ai-inky.vercel.app/"><strong>Visit the virtual campus ↗</strong></a>
 </p>
 
----
+## What I work with
 
-# 💫 About Me
+- **Languages** &nbsp; `TypeScript` `JavaScript` `Python` `Java` `SQL` `C`
+- **Web** &nbsp; `React` `Next.js` `Tailwind CSS` `Node.js` `Express`
+- **Data & tools** &nbsp; `PostgreSQL` `MySQL` `Prisma` `Git` `Linux` `Vercel`
 
-I am a **BCA student at Maharaja Agrasen Institute of Management Studies (MAIMS), GGSIPU**, passionate about building modern software that combines **AI, full stack development, and secure system design**.
+In LokSrijan, AI suggests which reports belong together, and a person reviews the matches. I'm exploring how to build that kind of review into other AI apps. I also practice web security and networking in **TryHackMe** and **Hack The Box** labs.
 
-I enjoy learning by building real-world projects and continuously improving my engineering skills.
+<details>
+<summary><strong>Experience &amp; training</strong></summary>
 
-### My Interests
+- **VaultofCodes** · Java Programming Intern · July 2026<br>
+  Built the password vault and a command-line task manager. I used Java collections, file handling and exceptions to manage local data.
+- **EduSkills Academy** · Ethical Hacking Intern · June – August 2026<br>
+  Practiced Linux, networking and web application security in guided labs.
+- **MAIMS** · Executive Member, BCA Training & Placement Cell · Since March 2026<br>
+  Help coordinate campus recruitment activities for BCA students.
 
-- 💻 Full Stack Development
-- 🤖 AI & LLM Applications
-- ⚙️ Backend Engineering
-- 🗄️ Database Design
-- 🔐 Cybersecurity Fundamentals
-- 🏗️ Software Architecture
+</details>
 
----
+## Let's work together
 
-# 🚀 Currently Working On
+I'm open to **software engineering internships** and **project collaborations**. If you're building a web app or working on application security, [email me](mailto:jshreyansh962@gmail.com) or [connect on LinkedIn](https://www.linkedin.com/in/shreyanshjain-tech/).
 
-- Building production-grade full stack web applications
-- Learning AI application development with LLMs
-- Developing secure authentication and authorization systems
-- Exploring backend architecture and scalable APIs
-- Strengthening Data Structures & Algorithms
-- Improving software engineering best practices
-
----
-
-# 🎯 Current Engineering Focus
-
-```txt
-Software Development
-├── Full Stack Web Applications
-├── Backend Engineering
-├── REST API Development
-├── Database Design
-└── Software Architecture
-
-Artificial Intelligence
-├── Generative AI
-├── LLM Integration
-├── AI Automation
-└── AI-Powered Applications
-
-Security
-├── Authentication
-├── Authorization
-├── OWASP Top 10
-├── Secure API Design
-└── Web Security
-```
-
----
-
-# 💻 Technology Stack
-
-## Programming Languages
-
-<p>
-<img src="https://skillicons.dev/icons?i=python,java,javascript,typescript,c" />
-</p>
-
-## Frontend Development
-
-<p>
-<img src="https://skillicons.dev/icons?i=react,nextjs,html,css,tailwind" />
-</p>
-
-## Backend Development
-
-<p>
-<img src="https://skillicons.dev/icons?i=nodejs,express" />
-</p>
-
-## Databases
-
-<p>
-<img src="https://skillicons.dev/icons?i=postgres,mysql,prisma" />
-</p>
-
-## Tools & Platforms
-
-<p>
-<img src="https://skillicons.dev/icons?i=git,github,vscode,linux,vercel" />
-</p>
-
----
-
-# 📚 Learning Journey
-
-Currently exploring and improving knowledge in:
-
-- Secure Authentication Systems
-- Backend Development
-- AI Integration
-- API Development
-- Networking Fundamentals
-- System Design
-- Database Optimization
-- Cloud Deployment
-- Git & GitHub Workflow
-
----
-
-# 🔐 Cybersecurity Learning
-
-```txt
-✔ Web Application Security
-✔ OWASP Top 10
-✔ Authentication & Authorization
-✔ Secure API Development
-✔ Networking Fundamentals
-✔ Linux Basics
-✔ Security Testing
-```
-
----
-
-# 🌐 Connect With Me
-
-<p align="center">
-
-<a href="mailto:jshreyansh962@gmail.com">
-<img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white"/>
-</a>
-
-<a href="https://github.com/sj-builds">
-<img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github"/>
-</a>
-
-<a href="https://www.linkedin.com/in/shreyanshjain-tech">
-<img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin"/>
-</a>
-
-<a href="https://shreyanshjain.vercel.app">
-<img src="https://img.shields.io/badge/Portfolio-0B0B0F?style=for-the-badge"/>
-</a>
-
-</p>
-
----
-
-# 📊 Profile Views
-
-<p align="center">
-
-<img src="https://komarev.com/ghpvc/?username=sj-builds&label=Profile%20Views&color=blueviolet&style=for-the-badge"/>
-
-</p>
-
----
-
-# 💭 Quote
-
-<p align="center">
-
-> **"Building software. Solving problems. Learning every day."**
-
-</p>
-
----
-
-<p align="center">
-
-### Thanks for visiting my profile! ⭐
-
-If you like my work, consider following me and checking out my future projects.
-
-</p>
+<img src="assets/signal.svg" alt="" width="100%">
