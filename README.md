@@ -10,8 +10,6 @@
 
 I'm **Shreyansh Jain**, a BCA student at **MAIMS, GGSIPU** in Delhi. I build full-stack web apps and AI prototypes, and I'm learning how to keep the data they handle safe.
 
-Two of my projects live on this page. Watch the characters in the banner turn into my photo and back again, or explore Delhi through [a pixel-art puzzle](#delhi-after-dark).
-
 <details>
 <summary><strong>Zoom in on the ASCII portrait</strong></summary>
 
@@ -55,19 +53,6 @@ I built the contact form on [my portfolio](https://github.com/sj-builds/shreyans
   Practiced Linux, networking and web application security in guided labs.
 - **MAIMS** · Executive Member, BCA Training & Placement Cell · Since March 2026<br>
   Help coordinate campus recruitment activities for BCA students.
-
-</details>
-
-## Delhi after dark
-
-How many yellow rubber ducks can you spot?
-
-<img src="assets/delhi.svg" width="100%" alt="A pixel-art Delhi sunset with a passing Metro, Qutub Minar, India Gate and the Lotus Temple. Look for yellow ducks among the rooftops and monuments.">
-
-<details>
-<summary><strong>Reveal the hiding places</strong></summary>
-
-There are **three**. One sits on the water tank to the left of Qutub Minar, one stands under the arch of India Gate, and one is on the low rooftop between the Lotus Temple and the neon sign.
 
 </details>
 
