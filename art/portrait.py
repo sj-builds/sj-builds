@@ -125,23 +125,46 @@ def typeset(rows):
     return "\n".join(lines)
 
 
+def pixel_wave():
+    """Group 8px squares by start time, keeping both reveals top to bottom."""
+    step = 8
+    count = (SIZE + step - 1) // step
+    origin = FRAME - (count * step - SIZE) // 2
+    rng = Random(7243)
+    batches = {}
+    for row in range(count):
+        # Neighbouring rows overlap, but even the last tile in a row starts
+        # before any tile 17 rows below. Repeat the same timing on the way back.
+        y = origin + row * step
+        for col in range(count):
+            x = origin + col * step
+            delay = row * 40 + rng.randrange(33) * 20
+            square = f"M{x} {y}h{step}v{step}h-{step}Z"
+            batches.setdefault(delay, []).append(square)
+
+    # A single path per batch keeps the animation light. Adjacent squares
+    # share integer edges and the mask extends slightly past the rounded crop.
+    return "\n".join(
+        f'<path class="tile" style="--start:{delay}ms" d="{"".join(paths)}"/>'
+        for delay, paths in sorted(batches.items())
+    )
+
+
 STYLE = """
 .ascii text{font:700 20px Consolas,"Liberation Mono",monospace;fill:url(#ice);
   font-variant-ligatures:none;text-rendering:geometricPrecision;stroke:url(#ice);stroke-width:.44}
-.ascii .curtain{animation:develop 12s cubic-bezier(.42,0,.58,1) infinite}
-.ascii .light{animation:develop 12s cubic-bezier(.42,0,.58,1) infinite}
-@keyframes develop{
-  0%,19%,92%,100%{transform:translateY(0)}
-  43%,68%{transform:translateY(640px)}
+.ascii .tile{fill:#fff;fill-opacity:0;shape-rendering:crispEdges;
+  animation:reveal 12s cubic-bezier(.37,0,.63,1) var(--start) infinite both}
+@keyframes reveal{
+  0%,16%,70%,100%{fill-opacity:0}
+  20%,66%{fill-opacity:1}
 }
-@keyframes dissolve{
-  0%,19%,92%,100%{opacity:0}
-  43%,68%{opacity:1}
+@keyframes softReveal{
+  0%,13%,73%,100%{fill-opacity:0}
+  23%,63%{fill-opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
-  .ascii .curtain{animation:none!important;transform:translateY(640px)}
-  .ascii .light{display:none}
-  .ascii .photo{animation:dissolve 12s ease-in-out infinite!important}
+  .ascii .tile{animation:softReveal 12s ease-in-out var(--start) infinite both!important}
 }
 """
 
@@ -151,8 +174,7 @@ def draw(rows):
     jpeg = b64encode(SOURCE.read_bytes()).decode("ascii")
     # Work at 4x scale to keep subpixel character placement consistent.
     letters = typeset(rows)
-    # A broad feather spans the face as the photograph develops. The bright
-    # edge is subtle and fully outside the frame during both resting phases.
+    # The ASCII layer stays fixed. One mask fades the original JPEG in and out.
     return f"""<g class="ascii">
 <defs>
 <style>{STYLE}</style>
@@ -163,19 +185,9 @@ def draw(rows):
 <radialGradient id="shadow"><stop offset=".67" stop-color="#050c1c"/>
   <stop offset="1" stop-color="#050c1c" stop-opacity="0"/></radialGradient>
 <clipPath id="framePhoto"><rect x="{FRAME}" y="{FRAME}" width="{SIZE}" height="{SIZE}" rx="20"/></clipPath>
-<linearGradient id="feather" gradientUnits="userSpaceOnUse" x1="0" y1="-235" x2="0" y2="20">
-  <stop stop-color="white"/><stop offset=".2" stop-color="white" stop-opacity=".93"/>
-  <stop offset=".5" stop-color="white" stop-opacity=".5"/>
-  <stop offset=".8" stop-color="white" stop-opacity=".07"/>
-  <stop offset="1" stop-color="white" stop-opacity="0"/>
-</linearGradient>
-<mask id="exposure" maskUnits="userSpaceOnUse" x="0" y="0" width="420" height="420">
-  <rect class="curtain" x="0" y="-660" width="420" height="1080" fill="url(#feather)"/>
+<mask id="exposure" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="420" height="420">
+{pixel_wave()}
 </mask>
-<linearGradient id="glint" x1="0" x2="0" y1="0" y2="1">
-  <stop stop-color="#8cf6ff" stop-opacity="0"/><stop offset=".5" stop-color="#8cf6ff" stop-opacity=".11"/>
-  <stop offset="1" stop-color="#8cf6ff" stop-opacity="0"/>
-</linearGradient>
 </defs>
 <ellipse fill="url(#shadow)" cx="210" cy="210" rx="247" ry="279"/>
 <g clip-path="url(#framePhoto)">
@@ -186,7 +198,6 @@ def draw(rows):
 <image x="{FRAME-LEFT*ratio:.4f}" y="{FRAME-TOP*ratio:.4f}" width="{460*ratio:.4f}" height="{460*ratio:.4f}"
   xlink:href="data:image/jpeg;base64,{jpeg}"/>
 </g>
-<rect class="light" x="0" y="-169" width="420" height="138" fill="url(#glint)"/>
 </g>
 <path stroke="#71e6ff" fill="none" stroke-width="1.5" d="M43 17H17V43 M377 17H403V43 M43 403H17V377 M377 403H403V377"/>
 </g>"""
