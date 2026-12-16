@@ -126,45 +126,40 @@ def typeset(rows):
 
 
 def pixel_wave():
-    """Group 8px squares by start time, keeping both reveals top to bottom."""
-    step = 8
+    """One moving gradient drives every square in both directions."""
+    step = 6
     count = (SIZE + step - 1) // step
     origin = FRAME - (count * step - SIZE) // 2
     rng = Random(7243)
     batches = {}
     for row in range(count):
-        # Neighbouring rows overlap, but even the last tile in a row starts
-        # before any tile 17 rows below. Repeat the same timing on the way back.
         y = origin + row * step
         for col in range(count):
             x = origin + col * step
-            delay = row * 40 + rng.randrange(33) * 20
-            square = f"M{x} {y}h{step}v{step}h-{step}Z"
-            batches.setdefault(delay, []).append(square)
+            shift = 4 * rng.randint(-6, 6)
+            # Offset the local gradient coordinates, then compensate in the
+            # geometry so all tiles still meet on the same exact pixel grid.
+            square = f"M{x} {y-shift}h{step}v{step}h-{step}Z"
+            batches.setdefault(shift, []).append(square)
 
-    # A single path per batch keeps the animation light. Adjacent squares
-    # share integer edges and the mask extends slightly past the rounded crop.
     return "\n".join(
-        f'<path class="tile" style="--start:{delay}ms" d="{"".join(paths)}"/>'
-        for delay, paths in sorted(batches.items())
+        f'<path transform="translate(0 {shift})" d="{"".join(paths)}"/>'
+        for shift, paths in sorted(batches.items())
     )
 
 
 STYLE = """
 .ascii text{font:700 20px Consolas,"Liberation Mono",monospace;fill:url(#ice);
   font-variant-ligatures:none;text-rendering:geometricPrecision;stroke:url(#ice);stroke-width:.44}
-.ascii .tile{fill:#fff;fill-opacity:0;shape-rendering:crispEdges;
-  animation:reveal 12s cubic-bezier(.37,0,.63,1) var(--start) infinite both}
-@keyframes reveal{
-  0%,16%,70%,100%{fill-opacity:0}
-  20%,66%{fill-opacity:1}
-}
-@keyframes softReveal{
-  0%,13%,73%,100%{fill-opacity:0}
-  23%,63%{fill-opacity:1}
-}
+.ascii .beam{animation:pass 4.5s linear infinite}
+.ascii .cool{animation:cool 9s ease-in-out infinite}
+.ascii .warm{animation:warm 9s ease-in-out infinite}
+@keyframes pass{from{transform:translateY(-190px)}to{transform:translateY(610px)}}
+@keyframes cool{0%,100%{stop-color:#54e6ff}50%{stop-color:#ac98ff}}
+@keyframes warm{0%,100%{stop-color:#ae94ff}50%{stop-color:#5bdfff}}
 @media(prefers-reduced-motion:reduce){
-  .ascii .tile{animation:softReveal 12s ease-in-out var(--start) infinite both!important}
+  .ascii .beam{display:none}
+  .ascii .cool,.ascii .warm{animation:none}
 }
 """
 
@@ -174,19 +169,45 @@ def draw(rows):
     jpeg = b64encode(SOURCE.read_bytes()).decode("ascii")
     # Work at 4x scale to keep subpixel character placement consistent.
     letters = typeset(rows)
-    # The ASCII layer stays fixed. One mask fades the original JPEG in and out.
+    # The front and back edges start 800 units apart, travel at 800 / 4.5
+    # units per second and spend 2.09 seconds crossing the 372-unit portrait.
+    # Both edges are fully offscreen as the nine-second loop wraps.
     return f"""<g class="ascii">
 <defs>
 <style>{STYLE}</style>
 <linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="74" x2="1414" y1="0" y2="0">
-  <stop stop-color="#54e6ff"/><stop offset=".34" stop-color="#dffaff"/>
-  <stop offset=".62" stop-color="#fcfbff"/><stop offset="1" stop-color="#ae94ff"/>
+  <stop class="cool" stop-color="#54e6ff"/><stop offset=".34" stop-color="#dffaff"/>
+  <stop offset=".62" stop-color="#fcfbff"/><stop class="warm" offset="1" stop-color="#ae94ff"/>
 </linearGradient>
 <radialGradient id="shadow"><stop offset=".67" stop-color="#050c1c"/>
   <stop offset="1" stop-color="#050c1c" stop-opacity="0"/></radialGradient>
 <clipPath id="framePhoto"><rect x="{FRAME}" y="{FRAME}" width="{SIZE}" height="{SIZE}" rx="20"/></clipPath>
+<linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="0" y1="-1060" x2="0" y2="-120">
+  <stop stop-color="white" stop-opacity="0"/>
+  <stop offset=".026" stop-color="white" stop-opacity=".07"/>
+  <stop offset=".052" stop-color="white" stop-opacity=".25"/>
+  <stop offset=".097" stop-color="white" stop-opacity=".75"/>
+  <stop offset=".123" stop-color="white" stop-opacity=".93"/>
+  <stop offset=".149" stop-color="white"/>
+  <stop offset=".851" stop-color="white"/>
+  <stop offset=".877" stop-color="white" stop-opacity=".93"/>
+  <stop offset=".903" stop-color="white" stop-opacity=".75"/>
+  <stop offset=".948" stop-color="white" stop-opacity=".25"/>
+  <stop offset=".974" stop-color="white" stop-opacity=".07"/>
+  <stop offset="1" stop-color="white" stop-opacity="0"/>
+  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="0 1600" dur="9s" repeatCount="indefinite"/>
+</linearGradient>
+<linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#9c84ff" stop-opacity="0"/>
+  <stop offset=".48" stop-color="#53deff" stop-opacity=".13"/>
+  <stop offset=".5" stop-color="#b4f8ff" stop-opacity=".21"/>
+  <stop offset=".52" stop-color="#53deff" stop-opacity=".13"/>
+  <stop offset="1" stop-color="#53deff" stop-opacity="0"/>
+</linearGradient>
 <mask id="exposure" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="420" height="420">
+<g fill="url(#wave)" shape-rendering="crispEdges">
 {pixel_wave()}
+</g>
 </mask>
 </defs>
 <ellipse fill="url(#shadow)" cx="210" cy="210" rx="247" ry="279"/>
@@ -198,6 +219,7 @@ def draw(rows):
 <image x="{FRAME-LEFT*ratio:.4f}" y="{FRAME-TOP*ratio:.4f}" width="{460*ratio:.4f}" height="{460*ratio:.4f}"
   xlink:href="data:image/jpeg;base64,{jpeg}"/>
 </g>
+<rect class="beam" x="0" y="-42" width="420" height="84" fill="url(#glow)"/>
 </g>
 <path stroke="#71e6ff" fill="none" stroke-width="1.5" d="M43 17H17V43 M377 17H403V43 M43 403H17V377 M377 403H403V377"/>
 </g>"""
