@@ -10,7 +10,7 @@
 
 I'm **Shreyansh Jain**, a BCA student at **MAIMS, GGSIPU** in Delhi. I build full-stack web apps and AI prototypes, and I'm learning how to keep the data they handle safe.
 
-When I built [my portfolio](https://github.com/sj-builds/shreyanshjain-portfolio), I wrote the backend for the contact form too. It verifies the sender’s email, saves messages in PostgreSQL, and keeps them in a private inbox that supports multi-factor authentication.
+One of my smallest projects is right here. I turned my city into [a pixel-art puzzle](#delhi-after-dark). See if you can find all the rubber ducks before the Metro leaves the screen.
 
 ## Featured projects
 
@@ -33,7 +33,7 @@ When I built [my portfolio](https://github.com/sj-builds/shreyanshjain-portfolio
 - **Web** &nbsp; `React` `Next.js` `Tailwind CSS` `Node.js` `Express`
 - **Data & tools** &nbsp; `PostgreSQL` `MySQL` `Prisma` `Git` `Linux` `Vercel`
 
-In LokSrijan, AI suggests which reports belong together, and a person reviews the matches. I'm exploring how to build that kind of review into other AI apps. I also practice web security and networking in **TryHackMe** and **Hack The Box** labs.
+I built the contact form on [my portfolio](https://github.com/sj-builds/shreyanshjain-portfolio) to verify the sender’s email and store messages in PostgreSQL. The private inbox supports multi-factor authentication. I also practice web security and networking in **TryHackMe** and **Hack The Box** labs.
 
 <details>
 <summary><strong>Experience &amp; training</strong></summary>
@@ -46,6 +46,26 @@ In LokSrijan, AI suggests which reports belong together, and a person reviews th
   Help coordinate campus recruitment activities for BCA students.
 
 </details>
+
+## Delhi after dark
+
+How many yellow rubber ducks can you spot?
+
+<img src="assets/delhi.svg" width="100%" alt="A pixel-art Delhi sunset with a passing Metro, Qutub Minar, India Gate and the Lotus Temple. Look for yellow ducks among the rooftops and monuments.">
+
+<details>
+<summary><strong>Reveal the hiding places</strong></summary>
+
+There are **three**. One sits on the water tank to the left of Qutub Minar, one stands under the arch of India Gate, and one is on the low rooftop between the Lotus Temple and the neon sign.
+
+</details>
+
+## Contribution snake
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sj-builds/sj-builds/output/github-contribution-grid-snake-dark.svg">
+  <img src="https://raw.githubusercontent.com/sj-builds/sj-builds/output/github-contribution-grid-snake.svg" alt="A snake moves through Shreyansh Jain’s GitHub contribution calendar, collecting the squares for active days." width="100%">
+</picture>
 
 ## Let's work together
 
