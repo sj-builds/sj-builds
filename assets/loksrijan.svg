@@ -6,13 +6,13 @@
 <style>
   text{font-family:"Segoe UI",Arial,sans-serif;fill:#f5f7ff}
   .mono{font-family:Consolas,"Liberation Mono",monospace}
-  .spin{animation:spin 24s linear infinite}
-  .back{animation:spin 38s linear infinite reverse}
-  .pulse{animation:pulse 3s ease-in-out infinite}
-  .float{animation:float 6s ease-in-out infinite}
+  .spin{animation:spin 36s linear infinite}
+  .back{animation:spin 54s linear infinite reverse}
+  .pulse{animation:pulse 6s ease-in-out infinite}
+  .float{animation:float 9s ease-in-out infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:.88}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>

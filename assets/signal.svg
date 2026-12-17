@@ -4,16 +4,8 @@
 <linearGradient id="prism" x1="0" x2="1" y1="0" y2=".3"><stop stop-color="#e1d3ff"/><stop offset=".44" stop-color="#42ebff"/><stop offset="1" stop-color="#ad8aff"/></linearGradient>
 <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 42V0H42" stroke="#b1d9ff" stroke-opacity=".12" stroke-width="1" fill="none"/></pattern><clipPath id="frame"><rect width="1100" height="56" rx="20"/></clipPath></defs>
 <style>
-  text{font-family:"Segoe UI",Arial,sans-serif;fill:#f5f7ff}
-  .mono{font-family:Consolas,"Liberation Mono",monospace}
-  .spin{animation:spin 24s linear infinite}
-  .back{animation:spin 38s linear infinite reverse}
-  .pulse{animation:pulse 3s ease-in-out infinite}
-  .float{animation:float 6s ease-in-out infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  .ray{stroke-linecap:round;stroke-dasharray:115 885;animation:travel 12s linear infinite}
+  @keyframes travel{to{stroke-dashoffset:-1000}}
+  @media (prefers-reduced-motion:reduce){.ray{animation:none;stroke-dasharray:none}}
 </style>
 <g clip-path="url(#frame)"><g transform="translate(0 -102) scale(1 .35)"><path d="M-10 363 C209 263, 297 517, 539 387 S913 251, 1112 354" stroke="url(#prism)" stroke-width="2" fill="none" opacity="0.15" class="ray" pathLength="1000"/><path d="M-10 367.69 C209 273.06, 297 510.44, 539 385.75 S913 265.5, 1112 357.75" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.17" /><path d="M-10 372.38 C209 283.13, 297 503.88, 539 384.5 S913 280, 1112 361.5" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.2" /><path d="M-10 377.06 C209 293.19, 297 497.31, 539 383.25 S913 294.5, 1112 365.25" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.23" /><path d="M-10 381.75 C209 303.25, 297 490.75, 539 382 S913 309, 1112 369" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.25" /><path d="M-10 386.44 C209 313.31, 297 484.19, 539 380.75 S913 323.5, 1112 372.75" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.28" /><path d="M-10 391.13 C209 323.38, 297 477.63, 539 379.5 S913 338, 1112 376.5" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.3" /><path d="M-10 395.81 C209 333.44, 297 471.06, 539 378.25 S913 352.5, 1112 380.25" stroke="url(#prism)" stroke-width="2" fill="none" opacity="0.33" class="ray" pathLength="1000"/><path d="M-10 400.5 C209 343.5, 297 464.5, 539 377 S913 367, 1112 384" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.35" /><path d="M-10 405.19 C209 353.56, 297 457.94, 539 375.75 S913 381.5, 1112 387.75" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.38" /><path d="M-10 409.88 C209 363.63, 297 451.38, 539 374.5 S913 396, 1112 391.5" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.4" /><path d="M-10 414.56 C209 373.69, 297 444.81, 539 373.25 S913 410.5, 1112 395.25" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.43" /><path d="M-10 419.25 C209 383.75, 297 438.25, 539 372 S913 425, 1112 399" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.45" /><path d="M-10 423.94 C209 393.81, 297 431.69, 539 370.75 S913 439.5, 1112 402.75" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.47" /><path d="M-10 428.63 C209 403.88, 297 425.13, 539 369.5 S913 454, 1112 406.5" stroke="url(#prism)" stroke-width="2" fill="none" opacity="0.5" class="ray" pathLength="1000"/><path d="M-10 433.31 C209 413.94, 297 418.56, 539 368.25 S913 468.5, 1112 410.25" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.53" /><path d="M-10 438 C209 424, 297 412, 539 367 S913 483, 1112 414" stroke="url(#prism)" stroke-width="1" fill="none" opacity="0.55" /></g></g></svg>

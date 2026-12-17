@@ -148,19 +148,34 @@ def pixel_wave():
     )
 
 
+# One timing curve controls both edges of the mask and the highlight.
+PASS = 6
+TRAVEL = 660
+CENTER = FRAME + SIZE / 2
+FEATHER = 180
+CURVE = ".38 .29 .62 .71"
+
+
+def wave():
+    """Two soft edges with zero slope as they reach each solid portrait."""
+    stops = []
+    span = TRAVEL + FEATHER
+    # 24 samples per edge approximate a smoothstep without a visible knee.
+    for reverse in (False, True):
+        for i in range(25):
+            u = i / 24
+            blend = u * u * (3 - 2 * u)
+            distance = (TRAVEL if reverse else 0) + u * FEATHER
+            opacity = 1 - blend if reverse else blend
+            stops.append(f'<stop offset="{distance/span:.6f}" stop-color="white" '
+                         f'stop-opacity="{opacity:.6f}"/>')
+    return "\n".join(stops)
+
+
 STYLE = """
 .ascii text{font:700 20px Consolas,"Liberation Mono",monospace;fill:url(#ice);
   font-variant-ligatures:none;text-rendering:geometricPrecision;stroke:url(#ice);stroke-width:.44}
-.ascii .beam{animation:pass 4.5s linear infinite}
-.ascii .cool{animation:cool 9s ease-in-out infinite}
-.ascii .warm{animation:warm 9s ease-in-out infinite}
-@keyframes pass{from{transform:translateY(-190px)}to{transform:translateY(610px)}}
-@keyframes cool{0%,100%{stop-color:#54e6ff}50%{stop-color:#ac98ff}}
-@keyframes warm{0%,100%{stop-color:#ae94ff}50%{stop-color:#5bdfff}}
-@media(prefers-reduced-motion:reduce){
-  .ascii .beam{display:none}
-  .ascii .cool,.ascii .warm{animation:none}
-}
+@media(prefers-reduced-motion:reduce){.ascii .beam{display:none}}
 """
 
 
@@ -169,40 +184,35 @@ def draw(rows):
     jpeg = b64encode(SOURCE.read_bytes()).decode("ascii")
     # Work at 4x scale to keep subpixel character placement consistent.
     letters = typeset(rows)
-    # The front and back edges start 800 units apart, travel at 800 / 4.5
-    # units per second and spend 2.09 seconds crossing the 372-unit portrait.
-    # Both edges are fully offscreen as the nine-second loop wraps.
+    # Align the middle of each fade with the beam. Both edges are outside
+    # the frame during reset, including the maximum per-tile jitter.
+    start = CENTER - TRAVEL / 2
+    end = CENTER + TRAVEL / 2
+    assert start + FEATHER / 2 + 24 < FRAME
     return f"""<g class="ascii">
 <defs>
 <style>{STYLE}</style>
 <linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="74" x2="1414" y1="0" y2="0">
-  <stop class="cool" stop-color="#54e6ff"/><stop offset=".34" stop-color="#dffaff"/>
-  <stop offset=".62" stop-color="#fcfbff"/><stop class="warm" offset="1" stop-color="#ae94ff"/>
+  <stop stop-color="#54e6ff"/><stop offset=".34" stop-color="#dffaff"/>
+  <stop offset=".62" stop-color="#fcfbff"/><stop offset="1" stop-color="#ae94ff"/>
 </linearGradient>
 <radialGradient id="shadow"><stop offset=".67" stop-color="#050c1c"/>
   <stop offset="1" stop-color="#050c1c" stop-opacity="0"/></radialGradient>
 <clipPath id="framePhoto"><rect x="{FRAME}" y="{FRAME}" width="{SIZE}" height="{SIZE}" rx="20"/></clipPath>
-<linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="0" y1="-1060" x2="0" y2="-120">
-  <stop stop-color="white" stop-opacity="0"/>
-  <stop offset=".026" stop-color="white" stop-opacity=".07"/>
-  <stop offset=".052" stop-color="white" stop-opacity=".25"/>
-  <stop offset=".097" stop-color="white" stop-opacity=".75"/>
-  <stop offset=".123" stop-color="white" stop-opacity=".93"/>
-  <stop offset=".149" stop-color="white"/>
-  <stop offset=".851" stop-color="white"/>
-  <stop offset=".877" stop-color="white" stop-opacity=".93"/>
-  <stop offset=".903" stop-color="white" stop-opacity=".75"/>
-  <stop offset=".948" stop-color="white" stop-opacity=".25"/>
-  <stop offset=".974" stop-color="white" stop-opacity=".07"/>
-  <stop offset="1" stop-color="white" stop-opacity="0"/>
-  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="0 1600" dur="9s" repeatCount="indefinite"/>
+<linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="0" y1="{start-TRAVEL-FEATHER/2}" x2="0" y2="{start+FEATHER/2}">
+{wave()}
+  <animateTransform attributeName="gradientTransform" type="translate" calcMode="spline"
+    values="0 0;0 {TRAVEL};0 {2*TRAVEL}" keyTimes="0;0.5;1" keySplines="{CURVE};{CURVE}"
+    dur="{2*PASS}s" repeatCount="indefinite"/>
 </linearGradient>
 <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
-  <stop stop-color="#9c84ff" stop-opacity="0"/>
-  <stop offset=".48" stop-color="#53deff" stop-opacity=".13"/>
-  <stop offset=".5" stop-color="#b4f8ff" stop-opacity=".21"/>
-  <stop offset=".52" stop-color="#53deff" stop-opacity=".13"/>
-  <stop offset="1" stop-color="#53deff" stop-opacity="0"/>
+  <stop stop-color="#8fa7ff" stop-opacity="0"/>
+  <stop offset=".22" stop-color="#87baff" stop-opacity=".022"/>
+  <stop offset=".4" stop-color="#65dfff" stop-opacity=".078"/>
+  <stop offset=".5" stop-color="#8fefff" stop-opacity=".102"/>
+  <stop offset=".6" stop-color="#65dfff" stop-opacity=".078"/>
+  <stop offset=".78" stop-color="#87baff" stop-opacity=".022"/>
+  <stop offset="1" stop-color="#8fa7ff" stop-opacity="0"/>
 </linearGradient>
 <mask id="exposure" maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="420" height="420">
 <g fill="url(#wave)" shape-rendering="crispEdges">
@@ -219,7 +229,11 @@ def draw(rows):
 <image x="{FRAME-LEFT*ratio:.4f}" y="{FRAME-TOP*ratio:.4f}" width="{460*ratio:.4f}" height="{460*ratio:.4f}"
   xlink:href="data:image/jpeg;base64,{jpeg}"/>
 </g>
-<rect class="beam" x="0" y="-42" width="420" height="84" fill="url(#glow)"/>
+<rect class="beam" x="0" y="-76" width="420" height="152" fill="url(#glow)">
+  <animateTransform attributeName="transform" type="translate" calcMode="spline"
+    values="0 {start};0 {end}" keyTimes="0;1" keySplines="{CURVE}"
+    dur="{PASS}s" repeatCount="indefinite"/>
+</rect>
 </g>
 <path stroke="#71e6ff" fill="none" stroke-width="1.5" d="M43 17H17V43 M377 17H403V43 M43 403H17V377 M377 403H403V377"/>
 </g>"""

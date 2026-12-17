@@ -3,59 +3,45 @@
 <defs><filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
 <linearGradient id="prism" x1="0" x2="1" y1="0" y2=".3"><stop stop-color="#e1d3ff"/><stop offset=".44" stop-color="#42ebff"/><stop offset="1" stop-color="#ad8aff"/></linearGradient>
 <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 42V0H42" stroke="#b1d9ff" stroke-opacity=".12" stroke-width="1" fill="none"/></pattern><radialGradient id="indigo"><stop stop-color="#8447ea"/><stop offset="1" stop-color="#8447ea" stop-opacity="0"/></radialGradient><radialGradient id="ocean"><stop stop-color="#00bcd4"/><stop offset="1" stop-color="#00bcd4" stop-opacity="0"/></radialGradient><clipPath id="frame"><rect width="1100" height="420" rx="20"/></clipPath></defs>
+<defs>
+<linearGradient id="typeEdge" x1="0" y1="0" x2="1" y2="0">
+  <stop offset=".915" stop-color="white"/>
+  <stop offset=".945" stop-color="white" stop-opacity=".82"/>
+  <stop offset=".975" stop-color="white" stop-opacity=".18"/>
+  <stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<mask id="line0" maskUnits="userSpaceOnUse" x="-4" y="-38" width="480" height="53">
+  <rect class="write line0" x="-490" y="-38" width="500" height="53" style="--distance:386.0px;--delay:-1.25s" fill="url(#typeEdge)"/>
+</mask>
+<mask id="line1" maskUnits="userSpaceOnUse" x="-4" y="-38" width="480" height="53">
+  <rect class="write line1" x="-490" y="-38" width="500" height="53" style="--distance:458.8px;--delay:-13.25s" fill="url(#typeEdge)"/>
+</mask>
+<mask id="line2" maskUnits="userSpaceOnUse" x="-4" y="-38" width="480" height="53">
+  <rect class="write line2" x="-490" y="-38" width="500" height="53" style="--distance:404.2px;--delay:-7.25s" fill="url(#typeEdge)"/>
+</mask>
+</defs>
 <style>
-  text{font-family:"Segoe UI",Arial,sans-serif;fill:#f5f7ff}
-  .mono{font-family:Consolas,"Liberation Mono",monospace}
-  .spin{animation:spin 24s linear infinite}
-  .back{animation:spin 38s linear infinite reverse}
-  .pulse{animation:pulse 3s ease-in-out infinite}
-  .float{animation:float 6s ease-in-out infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-
- .role0{opacity:1;animation:write0 12s -1.3s linear infinite}
- @keyframes write0{
-  0%{opacity:1;clip-path:inset(-38px 364px -12px 0);animation-timing-function:steps(20)}
-  7%,27%{opacity:1;clip-path:inset(-38px 0 -12px 0);animation-timing-function:steps(20)}
-  33.32%{opacity:1;clip-path:inset(-38px 368px -12px 0)}
-  33.33%,100%{opacity:0}}
- .cursor0{opacity:0;animation:cursor0 12s -1.3s linear infinite}
- @keyframes cursor0{
-  0%{opacity:1;transform:translateX(0);animation-timing-function:steps(20)}
-  7%,27%{opacity:1;transform:translateX(364px);animation-timing-function:steps(20)}
-  33.32%{opacity:1;transform:translateX(0)}
-  33.33%,100%{opacity:0}}
- .role1{opacity:0;animation:write1 12s -9.3s linear infinite}
- @keyframes write1{
-  0%{opacity:1;clip-path:inset(-38px 436.79999999999995px -12px 0);animation-timing-function:steps(24)}
-  7%,27%{opacity:1;clip-path:inset(-38px 0 -12px 0);animation-timing-function:steps(24)}
-  33.32%{opacity:1;clip-path:inset(-38px 440.79999999999995px -12px 0)}
-  33.33%,100%{opacity:0}}
- .cursor1{opacity:0;animation:cursor1 12s -9.3s linear infinite}
- @keyframes cursor1{
-  0%{opacity:1;transform:translateX(0);animation-timing-function:steps(24)}
-  7%,27%{opacity:1;transform:translateX(436.79999999999995px);animation-timing-function:steps(24)}
-  33.32%{opacity:1;transform:translateX(0)}
-  33.33%,100%{opacity:0}}
- .role2{opacity:0;animation:write2 12s -5.3s linear infinite}
- @keyframes write2{
-  0%{opacity:1;clip-path:inset(-38px 382.2px -12px 0);animation-timing-function:steps(21)}
-  7%,27%{opacity:1;clip-path:inset(-38px 0 -12px 0);animation-timing-function:steps(21)}
-  33.32%{opacity:1;clip-path:inset(-38px 386.2px -12px 0)}
-  33.33%,100%{opacity:0}}
- .cursor2{opacity:0;animation:cursor2 12s -5.3s linear infinite}
- @keyframes cursor2{
-  0%{opacity:1;transform:translateX(0);animation-timing-function:steps(21)}
-  7%,27%{opacity:1;transform:translateX(382.2px);animation-timing-function:steps(21)}
-  33.32%{opacity:1;transform:translateX(0)}
-  33.33%,100%{opacity:0}}
- .blink{animation:blink 1s steps(1) infinite}
- @keyframes blink{50%{opacity:.15}}
- .ray{stroke-dasharray:90 910;animation:ray 8s linear infinite}
+ text{font-family:"Segoe UI",Arial,sans-serif;fill:#f5f7ff}
+ .mono{font-family:Consolas,"Liberation Mono",monospace}
+ .pulse{animation:pulse 6s ease-in-out infinite}
+ @keyframes pulse{0%,100%{opacity:.36}50%{opacity:.84}}
+ .write{animation:write 18s cubic-bezier(.36,.12,.32,1) var(--delay) infinite both}
+ @keyframes write{
+   0%,33.333333%,100%{transform:translateX(-12px)}
+   7%,27.8%{transform:translateX(var(--distance))}
+ }
+ .caret{animation:write 18s cubic-bezier(.36,.12,.32,1) var(--delay) infinite both,
+   focus 18s ease-in-out var(--delay) infinite both}
+ @keyframes focus{0%,33.333333%,100%{opacity:0}2%,30%{opacity:1}}
+ .blink{animation:blink 2s ease-in-out infinite}
+ @keyframes blink{0%,100%{opacity:.94}50%{opacity:.32}}
+ .ray{stroke-dasharray:115 885;animation:ray 12s linear infinite;stroke-linecap:round}
  @keyframes ray{to{stroke-dashoffset:-1000}}
-
- @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+ @media (prefers-reduced-motion:reduce){
+   *{animation:none!important}
+   .line0{transform:translateX(var(--distance))}
+   .line1,.line2,.caret{display:none}
+ }
 </style>
 <g clip-path="url(#frame)"><rect width="1100" height="420" fill="#060915"/>
 <ellipse cx="495" cy="-65" rx="590" ry="335" fill="url(#indigo)" opacity="0.39"/><ellipse cx="1030" cy="110" rx="515" ry="315" fill="url(#ocean)" opacity="0.25"/><ellipse cx="70" cy="390" rx="516" ry="232" fill="url(#ocean)" opacity="0.2"/>
@@ -67,7 +53,14 @@
 <text class="mono" x="28" y="0" font-size="20" font-weight="bold" letter-spacing="2.5">SHREYANSH<tspan fill="#40ecfa">.SYS</tspan><tspan fill="#91a8c7">   /   </tspan><tspan fill="#cbd9ee" font-weight="400">DELHI, IN</tspan></text>
 <text x="-5" y="103" font-size="99" font-weight="900" letter-spacing="-4" textLength="565" lengthAdjust="spacingAndGlyphs" style="fill:url(#prism)">SHREYANSH</text>
 <text x="-4" y="192" font-size="100" font-weight="900" letter-spacing="-4" textLength="252" lengthAdjust="spacingAndGlyphs">JAIN<tspan fill="#26f4ee">.</tspan></text>
-<g transform="translate(0 257)"><text font-size="31" class="mono" style="fill:#35f2f1">&gt;_</text><g transform="translate(56 0)"><g class="role0" style="transform-box:fill-box"><text class="mono" font-size="31" textLength="364" lengthAdjust="spacingAndGlyphs">Full-stack developer</text></g><g class="cursor0"><path class="blink" d="M5 -25V5" stroke="#4cfff2" stroke-width="3"/></g><g class="role1" style="transform-box:fill-box"><text class="mono" font-size="31" textLength="436.79999999999995" lengthAdjust="spacingAndGlyphs">AI application developer</text></g><g class="cursor1"><path class="blink" d="M5 -25V5" stroke="#4cfff2" stroke-width="3"/></g><g class="role2" style="transform-box:fill-box"><text class="mono" font-size="31" textLength="382.2" lengthAdjust="spacingAndGlyphs">Cybersecurity learner</text></g><g class="cursor2"><path class="blink" d="M5 -25V5" stroke="#4cfff2" stroke-width="3"/></g></g></g>
+<g transform="translate(0 257)"><text font-size="31" class="mono" style="fill:#35f2f1">&gt;_</text><g transform="translate(56 0)">
+<text class="mono" font-size="31" textLength="364" lengthAdjust="spacingAndGlyphs" mask="url(#line0)">Full-stack developer</text>
+<g class="write caret line0" style="--distance:386.0px;--delay:-1.25s"><path class="blink" d="M-15 -24V5" stroke="#57ebf2" stroke-width="2.5" stroke-linecap="round"/></g>
+<text class="mono" font-size="31" textLength="436.8" lengthAdjust="spacingAndGlyphs" mask="url(#line1)">AI application developer</text>
+<g class="write caret line1" style="--distance:458.8px;--delay:-13.25s"><path class="blink" d="M-15 -24V5" stroke="#57ebf2" stroke-width="2.5" stroke-linecap="round"/></g>
+<text class="mono" font-size="31" textLength="382.2" lengthAdjust="spacingAndGlyphs" mask="url(#line2)">Cybersecurity learner</text>
+<g class="write caret line2" style="--distance:404.2px;--delay:-7.25s"><path class="blink" d="M-15 -24V5" stroke="#57ebf2" stroke-width="2.5" stroke-linecap="round"/></g>
+</g></g>
 </g>
 <!-- portrait -->
 </g></svg>
