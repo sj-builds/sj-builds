@@ -10,16 +10,6 @@
 
 I'm **Shreyansh Jain**, a BCA student at **MAIMS, GGSIPU** in Delhi. I build full-stack web apps and AI prototypes, and I'm learning how to keep the data they handle safe.
 
-<details>
-<summary><strong>Zoom in on the ASCII portrait</strong></summary>
-
-<p align="center">
-  <img src="assets/ascii.svg" width="480" alt="Shreyansh’s portrait cycles smoothly between ASCII characters and his original photograph.">
-</p>
-
-My [Python generator](https://github.com/sj-builds/sj-builds/blob/main/art/portrait.py) reads the light in small patches of the photo. It uses dots for shadows and denser characters like `@` for highlights. Each character lines up with the patch it came from, so my eyes stay in place through the transition.
-
-</details>
 
 ## Featured projects
 
